@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINETRAK PRO — Planta Magnética</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="minetrak-layout">
+        
+        <!-- SIDEBAR IZQUIERDO -->
+        <aside class="minetrak-sidebar">
+            <!-- Logo de la Empresa -->
+            <div class="sidebar-logo-container">
+                <img src="logo_shp.png" alt="SHP Logo" class="sidebar-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <h1 class="sidebar-logo-fallback" style="display:none;">MINETRAK PRO</h1>
+            </div>
+            
+            <!-- Perfil del Operador -->
+            <div class="operator-profile">
+                <div class="operator-avatar">
+                    <span class="avatar-letter">J</span>
+                </div>
+                <div class="operator-info">
+                    <span class="operator-name">Jamil</span>
+                    <span class="operator-role">Sector 7G — Operador</span>
+                    <span class="operator-status-dot"><i></i> Operaciones Activas</span>
+                </div>
+            </div>
+            
+            <!-- Menú de Navegación -->
+            <nav class="sidebar-nav">
+                <button id="tab-btn-charts" class="nav-item">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button id="tab-btn-list" class="nav-item active">
+                    <i data-lucide="layout-grid"></i>
+                    <span>Equipos (Activos)</span>
+                </button>
+                <button id="tab-btn-maintenance" class="nav-item">
+                    <i data-lucide="wrench"></i>
+                    <span>Mantenimiento</span>
+                </button>
+                <button id="tab-btn-safety" class="nav-item">
+                    <i data-lucide="shield-alert"></i>
+                    <span>Seguridad</span>
+                </button>
+                <button id="tab-btn-history" class="nav-item">
+                    <i data-lucide="trending-up"></i>
+                    <span>Análisis Histórico</span>
+                </button>
+            </nav>
+            
+            <!-- Footer del Sidebar -->
+            <div class="sidebar-footer">
+                <div class="footer-links">
+                    <a href="#" class="mock-nav-item"><i data-lucide="help-circle"></i> Soporte</a>
+                    <a href="#" class="mock-nav-item"><i data-lucide="history"></i> Logs</a>
+                </div>
+                
+                <!-- Conexión de Datos -->
+                <div id="connection-status" class="status-badge offline">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Cargando...</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- TRABAJO PRINCIPAL (CENTRO & DERECHA) -->
+        <div class="main-workspace-container">
+            
+            <!-- SECCIÓN CENTRAL: DASHBOARD -->
+            <div class="main-content-area">
+                <!-- TOP HEADER -->
+                <header class="top-header">
+                    <div class="mobile-header-brand">
+                        <img src="logo_shp.png" alt="MineControl Logo" class="mobile-logo-img">
+                        <span class="mobile-brand-title">MineControl</span>
+                    </div>
+                    <div class="global-search-container">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="global-search-input" placeholder="Buscar equipos, procesos...">
+                    </div>
+                    
+                    <div class="header-right-actions">
+                        <button id="btn-toggle-chat" class="header-icon-btn" title="Asistente de IA">
+                            <i data-lucide="message-square"></i>
+                        </button>
+                        <button class="header-icon-btn" title="Notificaciones">
+                            <i data-lucide="bell"></i>
+                            <span class="btn-badge"></span>
+                        </button>
+                        <button id="btn-settings" class="header-icon-btn" title="Configuración de Base de Datos">
+                            <i data-lucide="settings"></i>
+                        </button>
+                        <button class="header-icon-btn" title="Ayuda">
+                            <i data-lucide="help-circle"></i>
+                        </button>
+                        <button id="btn-emergency" class="btn-emergency-stop">
+                            <i data-lucide="alert-triangle"></i> Parada de Emergencia
+                        </button>
+                    </div>
+                </header>
+                
+                <!-- MAIN WORKSPACE -->
+                <main class="workspace-main">
+                    <!-- Page Title & Actions -->
+                    <div class="workspace-title-row">
+                        <div>
+                            <h2 class="workspace-title">CENTRO DE CONTROL - PLANTA MAGNÉTICA</h2>
+                            <p class="workspace-subtitle">Vista general de operaciones de planta y estado de activos.</p>
+                        </div>
+                        <button id="btn-export-csv" class="btn-export-report">
+                            <i data-lucide="download"></i> Exportar Reporte
+                        </button>
+                    </div>
+                    
+                    <!-- KPI CARDS -->
+                    <section class="kpi-grid">
+                        <div class="kpi-card" id="kpi-total">
+                            <div class="kpi-header">
+                                <span class="kpi-label">TOTAL EQUIPOS</span>
+                            </div>
+                            <div class="kpi-value-row">
+                                <span class="kpi-value" id="val-kpi-total">-</span>
+                                <span class="kpi-unit">Unidades</span>
+                            </div>
+                            <div class="kpi-footer">Equipos en maestro de planta</div>
+                        </div>
+                        <div class="kpi-card" id="kpi-normal">
+                            <div class="kpi-header">
+                                <span class="kpi-label">ESTADO NORMAL</span>
+                            </div>
+                            <div class="kpi-value-row">
+                                <span class="kpi-value" id="val-kpi-normal">-</span>
+                                <span class="kpi-trend text-green"><i data-lucide="trending-up"></i> <span id="pct-kpi-normal">- %</span></span>
+                            </div>
+                            <div class="kpi-footer">Operando sin anomalías</div>
+                        </div>
+                        <div class="kpi-card" id="kpi-caution">
+                            <div class="kpi-header">
+                                <span class="kpi-label">PRECAUCIÓN</span>
+                            </div>
+                            <div class="kpi-value-row">
+                                <span class="kpi-value" id="val-kpi-caution">-</span>
+                                <span class="kpi-trend text-yellow" id="pct-kpi-caution">Requieren revisión</span>
+                            </div>
+                            <div class="kpi-footer">Desgaste o mantenimiento próximo</div>
+                        </div>
+                        <div class="kpi-card" id="kpi-alert">
+                            <div class="kpi-header">
+                                <span class="kpi-label">ALERTA CRÍTICA</span>
+                            </div>
+                            <div class="kpi-value-row">
+                                <span class="kpi-value" id="val-kpi-alert">-</span>
+                                <span class="kpi-trend text-red" id="pct-kpi-alert">Parada técnica</span>
+                            </div>
+                            <div class="kpi-footer">Requieren intervención urgente</div>
+                        </div>
+                    </section>
+                    
+                    <!-- VIEW 1: CATALOGO DE EQUIPOS -->
+                    <div id="view-list" class="tab-view active">
+                        <!-- CONTROLS & FILTERS -->
+                        <div class="controls-panel">
+                            <div class="filters-row">
+                                <div class="filter-group flex-2">
+                                    <label for="filter-search-local"><i data-lucide="filter"></i> Búsqueda Rápida</label>
+                                    <input type="text" id="search-input" placeholder="Filtrar por código (213-xxx) o descripción...">
+                                </div>
+                                <div class="filter-group">
+                                    <label for="filter-proceso">Proceso de Operación</label>
+                                    <select id="filter-proceso">
+                                        <option value="ALL">Todos los procesos</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label for="filter-condicion">Estado Condición</label>
+                                    <select id="filter-condicion">
+                                        <option value="ALL">Todos los estados</option>
+                                        <option value="NORMAL">Normal</option>
+                                        <option value="PRECAUCION">Precaución</option>
+                                        <option value="ALERTA">Alerta</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- PUMP GRID -->
+                        <div class="pump-grid-container">
+                            <div class="grid-header-row">
+                                <span class="grid-section-title">Monitoreo de Activos (Asset Monitoring)</span>
+                                <span id="pump-count-text" class="pump-count-badge">Mostrando 0 equipos</span>
+                            </div>
+                            
+                            <div id="pump-cards-grid" class="pump-cards-grid">
+                                <!-- Tarjetas dinámicas -->
+                                <div class="loading-state">
+                                    <span class="spinner"></span>
+                                    Cargando catálogo de equipos de bombeo...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- VIEW 2: ANALISIS GLOBAL (GRAFICOS) -->
+                    <div id="view-charts" class="tab-view">
+                        <div class="analytics-charts-grid">
+                            <div class="chart-card">
+                                <h3 class="chart-title"><i data-lucide="pie-chart"></i> Distribución de Condición de Salud</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-condition"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <h3 class="chart-title"><i data-lucide="calendar"></i> Mantenimientos por Mes</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-timeline"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card full-width">
+                                <h3 class="chart-title"><i data-lucide="bar-chart-horizontal"></i> Estado de Salud por Proceso Operativo</h3>
+                                <div class="chart-wrapper large">
+                                    <canvas id="chart-processes"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: MANTENIMIENTO (OTs) -->
+                    <div id="view-maintenance" class="tab-view">
+                        <div class="maintenance-view-container">
+                            <div class="grid-header-row" style="margin-bottom: 1rem;">
+                                <span class="grid-section-title">Órdenes de Trabajo Activas (Bearing & Alignment)</span>
+                                <div class="table-actions">
+                                    <input type="text" id="maintenance-search-input" class="table-search-input" placeholder="Buscar OT, bomba o técnico..." style="background-color: var(--bg-base); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.4rem 0.8rem; font-size: 0.8rem; outline: none; width: 220px;">
+                                </div>
+                            </div>
+                            
+                            <div class="table-container" style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-sm);">
+                                <table class="minetrak-table" style="width: 100%; border-collapse: collapse; font-size: 0.825rem; text-align: left;">
+                                    <thead>
+                                        <tr style="background-color: #F8FAFC; border-bottom: 1px solid var(--border-color);">
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">N° OT</th>
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Bomba</th>
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Componente / Trabajo</th>
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Fecha Programada</th>
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Técnico Asignado</th>
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Prioridad</th>
+                                            <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="maintenance-table-body">
+                                        <!-- Carga dinámica -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 4: SEGURIDAD (LOTO) -->
+                    <div id="view-safety" class="tab-view">
+                        <div class="safety-view-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            <!-- KPIs de Seguridad -->
+                            <div class="safety-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                                <div class="safety-kpi-card" style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="safety-kpi-num" id="safety-days-no-accident" style="font-size: 2.25rem; font-weight: 700; color: var(--color-green); font-family: var(--font-mono);">542</div>
+                                    <div class="safety-kpi-desc" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-top: 0.25rem; text-transform: uppercase;">Días sin Accidentes Incapacitantes</div>
+                                </div>
+                                <div class="safety-kpi-card" style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="safety-kpi-num" id="safety-active-loto" style="font-size: 2.25rem; font-weight: 700; color: var(--color-red); font-family: var(--font-mono);">3</div>
+                                    <div class="safety-kpi-desc" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-top: 0.25rem; text-transform: uppercase;">Bloqueos LOTO Activos en Planta</div>
+                                </div>
+                                <div class="safety-kpi-card" style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="safety-kpi-num" style="font-size: 2.25rem; font-weight: 700; color: var(--color-primary); font-family: var(--font-mono);">100%</div>
+                                    <div class="safety-kpi-desc" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-top: 0.25rem; text-transform: uppercase;">Cumplimiento EPP (Auditoría Sem. 32)</div>
+                                </div>
+                                <div class="safety-kpi-card" style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="safety-kpi-num" style="font-size: 2.25rem; font-weight: 700; color: var(--color-secondary); font-family: var(--font-mono);">24 h</div>
+                                    <div class="safety-kpi-desc" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-top: 0.25rem; text-transform: uppercase;">Capacitación Mensual promedio</div>
+                                </div>
+                            </div>
+
+                            <!-- LOTO Registros -->
+                            <div class="loto-section" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <h3 class="section-title"><i data-lucide="lock"></i> Control de Energía Cero (Lockout/Tagout — LOTO)</h3>
+                                <p class="section-desc" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">Listado de equipos desenergizados actualmente por mantenimiento correctivo o predictivo.</p>
+                                
+                                <div class="table-container" style="background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-sm);">
+                                    <table class="minetrak-table" style="width: 100%; border-collapse: collapse; font-size: 0.825rem; text-align: left;">
+                                        <thead>
+                                            <tr style="background-color: #F8FAFC; border-bottom: 1px solid var(--border-color);">
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Tarjeta N°</th>
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Equipo</th>
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Punto de Bloqueo</th>
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Candado Color / ID</th>
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Responsable</th>
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Hora Bloqueo</th>
+                                                <th style="padding: 0.75rem 1rem; color: var(--text-muted); font-weight: 600;">Estado LOTO</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="loto-table-body">
+                                            <!-- Carga dinámica -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 5: ANALISIS HISTORICO -->
+                    <div id="view-history" class="tab-view">
+                        <div class="history-view-container">
+                            <div class="grid-header-row" style="margin-bottom: 1rem;">
+                                <span class="grid-section-title">Análisis Histórico de Confiabilidad (Últimos 6 meses)</span>
+                            </div>
+                            
+                            <div class="analytics-charts-grid">
+                                <div class="chart-card">
+                                    <h3 class="chart-title"><i data-lucide="trending-down"></i> Evolución de Criticidad (Alertas/Precaución)</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="chart-history-criticism"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-card">
+                                    <h3 class="chart-title"><i data-lucide="check-square"></i> Cumplimiento del Plan Preventivo (PM Compliance)</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="chart-history-compliance"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-card full-width">
+                                    <h3 class="chart-title"><i data-lucide="clock"></i> MTBF (Tiempo Medio Entre Fallas) por Proceso (Horas)</h3>
+                                    <div class="chart-wrapper large">
+                                        <canvas id="chart-history-mtbf"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- DETAILS SLIDE-OVER (FICHA TÉCNICA) -->
+    <div id="details-slideover" class="slideover">
+        <div class="slideover-backdrop" id="slideover-close-backdrop"></div>
+        <div class="slideover-content">
+            <header class="slideover-header">
+                <div class="header-main-info">
+                    <span id="detail-code-badge" class="detail-code-badge">213-XXX</span>
+                    <h2 id="detail-title" class="detail-title">Cargando Equipo...</h2>
+                    <p id="detail-subtitle" class="detail-subtitle">Detalle técnico</p>
+                </div>
+                <button id="btn-close-slideover" class="icon-button close-button">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+
+            <div class="slideover-body" id="slideover-body">
+                <!-- Condition Banner -->
+                <div id="detail-condition-banner" class="detail-banner">
+                    <span class="banner-title">Condición Actual</span>
+                    <span id="detail-condition-value" class="banner-value">-</span>
+                </div>
+
+                <!-- Rodamientos Maintenance Section -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i data-lucide="wrench"></i> Rodamientos & Mantenimiento</h3>
+                    <div class="maintenance-box">
+                        <div class="maintenance-metric">
+                            <span class="metric-label">Último Cambio</span>
+                            <span class="metric-value" id="detail-last-change">-</span>
+                        </div>
+                        <div class="maintenance-metric">
+                            <span class="metric-label">Próximo Cambio</span>
+                            <span class="metric-value" id="detail-next-change">-</span>
+                        </div>
+                        <div class="maintenance-metric full-width">
+                            <span class="metric-label">Días Restantes</span>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="detail-maintenance-progress" style="width: 0%;"></div>
+                            </div>
+                            <div class="days-remaining-status" id="detail-days-remaining">-</div>
+                        </div>
+                    </div>
+                    <!-- Botón para reportar anomalías -->
+                    <button id="btn-report-anomaly" class="btn-report-anomaly" style="margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.65rem; border-radius: 6px; border: 1px solid var(--color-red); background-color: rgba(239, 68, 68, 0.05); color: var(--color-red); font-family: var(--font-sans); font-size: 0.825rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+                        <i data-lucide="alert-triangle" style="width: 16px; height: 16px;"></i> Reportar Anomalía en Bomba
+                    </button>
+                </div>
+
+                <!-- Curva de Tendencia de Salud (Vibracion y Temp) -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i data-lucide="line-chart"></i> Historial de Parámetros (Desgaste)</h3>
+                    <p class="section-desc">Monitoreo predictivo: Temperatura (°C) y Vibraciones (mm/s ISO 10816).</p>
+                    <div class="trend-chart-wrapper" style="position: relative; height: 220px; width: 100%; margin-top: 0.5rem;">
+                        <canvas id="pump-trend-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Technical Specs Grid -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i data-lucide="cpu"></i> Ficha Técnica del Motor</h3>
+                    <table class="technical-table">
+                        <tbody>
+                            <tr>
+                                <th>Marca Motor</th>
+                                <td id="detail-marca">-</td>
+                            </tr>
+                            <tr>
+                                <th>Capacidad</th>
+                                <td id="detail-capacidad">-</td>
+                            </tr>
+                            <tr>
+                                <th>Voltaje</th>
+                                <td id="detail-voltaje">-</td>
+                            </tr>
+                            <tr>
+                                <th>Corriente</th>
+                                <td id="detail-corriente">-</td>
+                            </tr>
+                            <tr>
+                                <th>Velocidad (RPM)</th>
+                                <td id="detail-rpm">-</td>
+                            </tr>
+                            <tr>
+                                <th>Frame</th>
+                                <td id="detail-frame">-</td>
+                            </tr>
+                            <tr>
+                                <th>Rodamiento LL</th>
+                                <td id="detail-rod-ll">-</td>
+                            </tr>
+                            <tr>
+                                <th>Rodamiento LA</th>
+                                <td id="detail-rod-la">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mechanical & Process Info -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i data-lucide="settings-2"></i> Operación y Mecánica</h3>
+                    <table class="technical-table">
+                        <tbody>
+                            <tr>
+                                <th>Planta / Ubicación</th>
+                                <td id="detail-planta">-</td>
+                            </tr>
+                            <tr>
+                                <th>Proceso</th>
+                                <td id="detail-proceso">-</td>
+                            </tr>
+                            <tr>
+                                <th>Línea</th>
+                                <td id="detail-linea">-</td>
+                            </tr>
+                            <tr>
+                                <th>Tamaño de Bomba</th>
+                                <td id="detail-tamano">-</td>
+                            </tr>
+                            <tr>
+                                <th>Código SAP</th>
+                                <td id="detail-sap">-</td>
+                            </tr>
+                            <tr>
+                                <th>Standby de</th>
+                                <td id="detail-standby">-</td>
+                            </tr>
+                            <tr>
+                                <th>Motor de Repuesto (Spare)</th>
+                                <td id="detail-spare">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- QR Code Block -->
+                <div class="detail-section qr-section">
+                    <h3 class="section-title"><i data-lucide="qr-code"></i> Código QR de Inspección</h3>
+                    <p class="section-desc">Escanear desde el celular en planta para abrir directamente esta ficha.</p>
+                    <div class="qr-container">
+                        <div id="qr-code-canvas"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI CHAT SLIDE-OVER (ASISTENTE DE IA) -->
+    <div id="ai-chat-slideover" class="slideover">
+        <div class="slideover-backdrop" id="ai-chat-close-backdrop"></div>
+        <div class="slideover-content ai-chat-content" style="max-width: 400px; display: flex; flex-direction: column;">
+            <header class="slideover-header" style="background-color: #FAFBFD; border-bottom: 1px solid var(--border-color); padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: flex-start;">
+                <div class="header-main-info" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                    <span class="detail-code-badge" style="background-color: rgba(0, 74, 153, 0.05); color: var(--color-primary); border: 1px solid rgba(0, 74, 153, 0.1); font-size: 0.725rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; width: fit-content; text-transform: uppercase;">SOPORTE DE IA PLANTA</span>
+                    <h2 class="detail-title" style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); line-height: 1.25;">Asistente Técnico</h2>
+                    <p class="detail-subtitle" style="font-size: 0.75rem; color: var(--text-muted);">Mantenimiento Predictivo & Operación</p>
+                </div>
+                <button id="btn-close-chat" class="icon-button close-button">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+
+            <div class="ai-assistant-panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; height: 100%;">
+                <div class="ai-chat-history" id="ai-chat-history" style="flex: 1; padding: 1.25rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.9rem; background-color: #FBFDFE;">
+                    <div class="chat-message system" style="align-self: flex-start; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.8rem; max-width: 95%;">
+                        <div class="message-content">
+                            ¡Hola! Soy el asistente técnico inteligente del Centro de Control. ¿En qué puedo ayudarte hoy?
+                            <br><br>
+                            <strong>Consultas recomendadas:</strong>
+                            <ul style="margin-left: 1.1rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.3rem;">
+                                <li><span class="quick-query" style="color: var(--color-primary); text-decoration: underline; cursor: pointer; font-weight: 500;">¿Cuándo toca el mantenimiento de la 213-121?</span></li>
+                                <li><span class="quick-query" style="color: var(--color-primary); text-decoration: underline; cursor: pointer; font-weight: 500;">¿Qué bombas están en alerta?</span></li>
+                                <li><span class="quick-query" style="color: var(--color-primary); text-decoration: underline; cursor: pointer; font-weight: 500;">Muestra los equipos del proceso de concentrado</span></li>
+                                <li><span class="quick-query" style="color: var(--color-primary); text-decoration: underline; cursor: pointer; font-weight: 500;">Resumen de salud de planta</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <form class="ai-input-form" id="ai-input-form" style="padding: 0.75rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; background-color: #FFFFFF;">
+                    <input type="text" id="ai-user-input" autocomplete="off" placeholder="Escriba su pregunta..." style="flex: 1; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 0.85rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.825rem; outline: none; transition: all 0.2s ease;">
+                    <button type="submit" class="btn-send-message" style="background-color: var(--color-primary); border: none; color: #FFFFFF; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.2s ease;">
+                        <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>Configuración de Conexión a Supabase</h2>
+                <button id="btn-close-settings" class="icon-button close-button">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+            
+            <form id="settings-form" class="settings-form">
+                <p class="settings-description">
+                    Configure las credenciales de su proyecto en Supabase para habilitar la sincronización de datos en tiempo real. 
+                    Si se dejan en blanco, la aplicación operará en <strong>Modo Local (Offline)</strong> con la base de datos estática.
+                </p>
+                
+                <div class="form-group">
+                    <label for="sup-url">Supabase Project URL</label>
+                    <input type="url" id="sup-url" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocomplete="off">
+                </div>
+                
+                <div class="form-group">
+                    <label for="sup-anon-key">Supabase Anon Key</label>
+                    <input type="password" id="sup-anon-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." autocomplete="off">
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <label for="sup-alert-email" style="font-weight: 600; color: var(--color-primary);"><i data-lucide="mail" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 0.25rem;"></i> Correo Receptor de Alertas (Supervisor)</label>
+                    <p style="font-size: 0.725rem; color: var(--text-muted); margin-bottom: 0.5rem;">Las anomalías e informes de falla registrados se enviarán automáticamente a esta dirección.</p>
+                    <input type="email" id="sup-alert-email" placeholder="supervisor.mantenimiento@empresa.com" autocomplete="off" style="width: 100%; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 0.75rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.825rem; outline: none;">
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <label style="font-weight: 600; color: var(--color-primary);"><i data-lucide="send" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 0.25rem;"></i> Automatización de Envío Real (EmailJS)</label>
+                    <p style="font-size: 0.725rem; color: var(--text-muted); margin-bottom: 0.5rem;">Complete estos datos para enviar alertas reales en segundo plano sin popups de correo local (Deje en blanco para usar modo mailto local).</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+                        <div>
+                            <label for="sup-emailjs-service" style="font-size: 0.725rem; margin-bottom: 0.25rem; display: block; font-weight: 500; color: var(--text-secondary);">EmailJS Service ID</label>
+                            <input type="text" id="sup-emailjs-service" placeholder="service_xxxxxxx" autocomplete="off" style="width: 100%; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.45rem 0.65rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div>
+                            <label for="sup-emailjs-template" style="font-size: 0.725rem; margin-bottom: 0.25rem; display: block; font-weight: 500; color: var(--text-secondary);">EmailJS Template ID</label>
+                            <input type="text" id="sup-emailjs-template" placeholder="template_xxxxxxx" autocomplete="off" style="width: 100%; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.45rem 0.65rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div>
+                            <label for="sup-emailjs-key" style="font-size: 0.725rem; margin-bottom: 0.25rem; display: block; font-weight: 500; color: var(--text-secondary);">EmailJS Public Key (User ID)</label>
+                            <input type="text" id="sup-emailjs-key" placeholder="xxxxxxxxxxxxxxxxx" autocomplete="off" style="width: 100%; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.45rem 0.65rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.8rem; outline: none;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" id="btn-clear-settings" class="btn btn-secondary">Limpiar y usar Local</button>
+                    <button type="submit" class="btn btn-primary">Guardar y Conectar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ANOMALY REPORT MODAL -->
+    <div id="anomaly-modal" class="modal">
+        <div class="modal-content" style="max-width: 460px;">
+            <header class="modal-header">
+                <h2><i data-lucide="alert-triangle" style="color: var(--color-red); vertical-align: middle; margin-right: 0.5rem;"></i> Reportar Anomalía</h2>
+                <button id="btn-close-anomaly" class="icon-button close-button">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+            
+            <form id="anomaly-form" class="settings-form" style="display: flex; flex-direction: column; gap: 1rem;">
+                <p class="settings-description">
+                    Registre el inconveniente detectado en el equipo en planta. La alerta se redactará automáticamente y se despachará al correo del supervisor configurado.
+                </p>
+                
+                <div class="form-group">
+                    <label>Código de Bomba</label>
+                    <input type="text" id="anomaly-pump-code" readonly style="background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-muted); cursor: not-allowed; font-weight: 600;">
+                </div>
+
+                <div class="form-group">
+                    <label for="anomaly-severity">Severidad del Problema</label>
+                    <select id="anomaly-severity" style="width: 100%; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 0.75rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.825rem;">
+                        <option value="Leve">⚠️ Leve (Operacional estable)</option>
+                        <option value="Moderado">⚠️ Moderado (Precaución requerida)</option>
+                        <option value="Crítico" selected>🚨 Crítico (Parada / Falla inminente)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="anomaly-description">Descripción del Problema</label>
+                    <textarea id="anomaly-description" required placeholder="Escriba detalladamente el problema (ej. Fuga de pulpa por prensa estopas, aumento anómalo de temperatura, ruido metálico en rodamiento libre)..." rows="4" style="width: 100%; background-color: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 0.75rem; border-radius: 6px; font-family: var(--font-sans); font-size: 0.825rem; resize: vertical; outline: none;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="anomaly-photo">Adjuntar Foto del Problema</label>
+                    <div class="photo-upload-zone" id="photo-upload-zone" style="border: 2px dashed var(--border-color); border-radius: 8px; padding: 1.5rem; text-align: center; cursor: pointer; background-color: var(--bg-base); transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="camera" style="width: 28px; height: 28px; color: var(--text-muted);"></i>
+                        <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-secondary);">Haga clic para subir o tomar foto</span>
+                        <span style="font-size: 0.65rem; color: var(--text-muted);">Formatos aceptados: PNG, JPG, GIF</span>
+                        <input type="file" id="anomaly-photo" accept="image/*" style="display: none;">
+                    </div>
+                    <div id="photo-preview-container" style="display: none; margin-top: 0.75rem; position: relative;">
+                        <img id="photo-preview-img" src="" alt="Previsualización" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
+                        <button type="button" id="btn-remove-photo" class="icon-button" style="position: absolute; top: 8px; right: 8px; background-color: rgba(239, 68, 68, 0.9); color: white; border-radius: 50%; width: 24px; height: 24px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);"><i data-lucide="trash-2" style="width: 12px; height: 12px;"></i></button>
+                    </div>
+                </div>
+                
+                <div class="modal-actions" style="margin-top: 0.5rem;">
+                    <button type="button" id="btn-cancel-anomaly" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="background-color: var(--color-red); color: white; border-color: var(--color-red);"><i data-lucide="send" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 0.25rem;"></i> Enviar Alerta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR PARA MÓVIL (ESTILO MATERIAL DESIGN 3) -->
+    <nav class="mobile-bottom-nav">
+        <button id="mobile-btn-charts" class="mobile-nav-item active">
+            <div class="mobile-nav-icon-wrapper">
+                <i data-lucide="layout-dashboard"></i>
+            </div>
+            <span class="mobile-nav-label">Dashboard</span>
+        </button>
+        <button id="mobile-btn-list" class="mobile-nav-item">
+            <div class="mobile-nav-icon-wrapper">
+                <i data-lucide="database"></i>
+            </div>
+            <span class="mobile-nav-label">Assets</span>
+        </button>
+        <button id="mobile-btn-maintenance" class="mobile-nav-item">
+            <div class="mobile-nav-icon-wrapper">
+                <i data-lucide="wrench"></i>
+            </div>
+            <span class="mobile-nav-label">Maintenance</span>
+        </button>
+        <button id="mobile-btn-safety" class="mobile-nav-item">
+            <div class="mobile-nav-icon-wrapper">
+                <i data-lucide="shield"></i>
+            </div>
+            <span class="mobile-nav-label">Safety</span>
+        </button>
+        <button id="mobile-btn-history" class="mobile-nav-item">
+            <div class="mobile-nav-icon-wrapper">
+                <i data-lucide="history"></i>
+            </div>
+            <span class="mobile-nav-label">History</span>
+        </button>
+    </nav>
+
+    <!-- Core CDNs -->
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <!-- Local Application Files -->
+    <script src="datos_bombas.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

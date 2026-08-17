@@ -1,0 +1,4 @@
+.gemini/
+*.log
+.system_generated/
+.DS_Store
